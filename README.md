@@ -22,6 +22,24 @@ O artefato fica em `app/build/outputs/apk/debug/app-debug.apk`.
 4. Abra **Permissão do Android** e conceda acesso às notificações ao Xipox.
 5. Crie uma cobrança de laboratório no painel e faça o pagamento de teste.
 
+## Entrega e diagnóstico
+
+Cada notificação do Nubank fica cifrada na fila local até o endpoint responder
+com sucesso. A versão 0.2 mostra a última tentativa, o status HTTP e a causa
+resumida. **Tentar enviar agora** faz uma tentativa imediata, sem depender do
+agendamento do Android.
+
+- `202`: o servidor aceitou o evento; ele sai da fila, tenha sido conciliado ou
+  separado para revisão.
+- `401`/`403`: a chave foi recusada; o evento permanece até a configuração ser
+  corrigida.
+- `429`/`5xx` ou falha de rede: o evento permanece e recebe nova tentativa.
+- `400`/`413`/`415`: o evento é incompatível de forma permanente, fica indicado
+  no diagnóstico e não bloqueia as notificações seguintes.
+
+Instalar a 0.2 por cima da 0.1 preserva configuração e fila quando a assinatura
+do APK é a mesma.
+
 O build de laboratório usa a assinatura de depuração. Não publique nem troque
 a chave de assinatura sem planejar a atualização no aparelho. O ADB continua
 aceitando APKs não registrados; para distribuição futura, acompanhe a

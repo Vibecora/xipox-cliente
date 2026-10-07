@@ -14,6 +14,8 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
+import java.text.DateFormat
+import java.util.Date
 
 class MainActivity : Activity() {
     private lateinit var endpoint: EditText
@@ -21,6 +23,7 @@ class MainActivity : Activity() {
     private lateinit var deviceLabel: EditText
     private lateinit var accessStatus: TextView
     private lateinit var queueStatus: TextView
+    private lateinit var sendButton: Button
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -76,12 +79,11 @@ class MainActivity : Activity() {
         content.addView(sectionTitle("Fila local", 28))
         queueStatus = text("", 15f)
         content.addView(queueStatus)
-        content.addView(
+        sendButton =
             button("Tentar enviar agora") {
-                DeliveryScheduler.schedule(this)
-                toast("Envio agendado")
-            },
-        )
+                sendNow()
+            }
+        content.addView(sendButton)
 
         content.addView(
             text(
@@ -108,8 +110,60 @@ class MainActivity : Activity() {
             }
         val count = EventQueue(this).count()
         val configured = SettingsStore(this).isConfigured()
-        queueStatus.text =
+        val status = DeliveryStatusStore(this).load()
+        val summary =
             "$count evento${if (count == 1) "" else "s"} aguardando · servidor ${if (configured) "configurado" else "não configurado"}"
+        queueStatus.text = listOfNotNull(summary, status?.let(::describeDelivery)).joinToString("\n")
+    }
+
+    private fun sendNow() {
+        sendButton.isEnabled = false
+        queueStatus.text = "Enviando agora…"
+        Thread {
+            val report = DeliveryProcessor(applicationContext).deliverPending()
+            if (report.needsRetry) DeliveryScheduler.schedule(applicationContext)
+            runOnUiThread {
+                sendButton.isEnabled = true
+                refreshStatus()
+                toast(
+                    when (report.state) {
+                        "delivered" -> "Fila entregue ao servidor"
+                        "empty" -> "Nenhum evento aguardando"
+                        "unauthorized" -> "Chave recusada pelo servidor"
+                        "rejected" -> "Envio concluído com evento rejeitado"
+                        "busy" -> "Já existe um envio em andamento"
+                        else -> "Não foi possível concluir; confira o diagnóstico"
+                    },
+                )
+            }
+        }.start()
+    }
+
+    private fun describeDelivery(status: DeliveryStatus): String {
+        val whenText =
+            status.attemptedAt.takeIf { it > 0 }?.let {
+                DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.MEDIUM).format(Date(it))
+            }
+        val state =
+            when (status.state) {
+                "sending" -> "Envio em andamento"
+                "delivered" -> "Último envio confirmado"
+                "empty" -> "Fila vazia na última tentativa"
+                "unauthorized" -> "Chave recusada pelo servidor"
+                "configuration" -> "Configuração incompleta"
+                "rejected" -> "Evento inválido isolado; fila continuou"
+                "retry" -> "Falha temporária; nova tentativa agendada"
+                "busy" -> "Outro envio já está em andamento"
+                else -> status.state
+            }
+        val http = status.httpStatus?.let { "HTTP $it" }
+        val counts =
+            if (status.delivered > 0 || status.rejected > 0) {
+                "${status.delivered} entregue(s), ${status.rejected} rejeitado(s)"
+            } else {
+                null
+            }
+        return listOfNotNull(state, http, whenText, counts, status.detail).joinToString(" · ")
     }
 
     private fun notificationAccessEnabled(): Boolean {
