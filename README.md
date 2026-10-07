@@ -37,8 +37,8 @@ agendamento do Android.
 - `400`/`413`/`415`: o evento é incompatível de forma permanente, fica indicado
   no diagnóstico e não bloqueia as notificações seguintes.
 
-Instalar a 0.2 por cima da 0.1 preserva configuração e fila quando a assinatura
-do APK é a mesma.
+Instalar uma atualização por cima da versão anterior preserva configuração e
+fila quando a assinatura do APK é a mesma.
 
 O build de laboratório usa a assinatura de depuração. Não publique nem troque
 a chave de assinatura sem planejar a atualização no aparelho. O ADB continua

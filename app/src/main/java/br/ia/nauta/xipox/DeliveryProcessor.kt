@@ -70,6 +70,8 @@ internal class DeliveryProcessor(private val context: Context) {
         var delivered = 0
         var rejected = 0
         var lastDetail: String? = null
+        var lastRejectedStatus: Int? = null
+        var lastRejectedDetail: String? = null
         while (!stopped()) {
             val event = queue.next(limit = 1).firstOrNull() ?: break
             val response = send(settings, event.payload)
@@ -101,7 +103,8 @@ internal class DeliveryProcessor(private val context: Context) {
                     // fila evita que uma notificação defeituosa bloqueie as seguintes.
                     queue.remove(event.id)
                     rejected += 1
-                    lastDetail = detail ?: "Evento rejeitado permanentemente."
+                    lastRejectedStatus = response.status
+                    lastRejectedDetail = detail ?: "evento-incompativel"
                 }
 
                 DeliveryAction.UNAUTHORIZED -> {
@@ -152,9 +155,11 @@ internal class DeliveryProcessor(private val context: Context) {
                 delivered = delivered,
                 rejected = rejected,
                 remaining = remaining,
+                httpStatus = lastRejectedStatus,
                 detail =
                     when (state) {
-                        "rejected" -> "$rejected evento(s) rejeitado(s); os demais continuaram."
+                        "rejected" ->
+                            "$rejected evento(s) rejeitado(s); os demais continuaram. Última rejeição: $lastRejectedDetail."
                         "delivered" -> lastDetail ?: "Fila entregue ao servidor."
                         "empty" -> "Nenhum evento aguardando envio."
                         else -> "Envio interrompido; o Xipox tentará novamente."
