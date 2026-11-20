@@ -44,3 +44,11 @@ O build de laboratório usa a assinatura de depuração. Não publique nem troqu
 a chave de assinatura sem planejar a atualização no aparelho. O ADB continua
 aceitando APKs não registrados; para distribuição futura, acompanhe a
 [verificação de desenvolvedor Android](https://developer.android.com/developer-verification/guides?hl=pt-BR).
+
+## Segurança
+
+Veja [SECURITY.md](SECURITY.md) para relatar vulnerabilidades em privado.
+
+## Licença
+
+[Apache License 2.0](LICENSE).
