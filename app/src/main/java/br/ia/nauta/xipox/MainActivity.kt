@@ -34,7 +34,7 @@ class MainActivity : Activity() {
         content.addView(text("Xipox", 34f, bold = true))
         content.addView(
             text(
-                "Entrega notificações do Nubank ao servidor. O aparelho não abre o banco, não lê sua senha e não movimenta dinheiro.",
+                "Entrega notificações do Nubank e do PagBank ao Xipox. As notificações ficam cifradas até o envio.",
                 15f,
                 marginTop = 8,
             ),
@@ -87,7 +87,7 @@ class MainActivity : Activity() {
 
         content.addView(
             text(
-                "Somente notificações do pacote com.nu.production entram na fila. O conteúdo pendente fica cifrado e é apagado depois da confirmação do servidor.",
+                "Só Nubank e PagBank entram na fila. Os eventos ficam cifrados e são apagados após a confirmação do servidor.",
                 13f,
                 marginTop = 28,
             ),
@@ -104,7 +104,7 @@ class MainActivity : Activity() {
     private fun refreshStatus() {
         accessStatus.text =
             if (notificationAccessEnabled()) {
-                "Permissão ativa · aguardando notificações do Nubank"
+                "Permissão ativa · Nubank e PagBank"
             } else {
                 "Permissão desativada · toque abaixo para habilitar"
             }

@@ -7,7 +7,6 @@ import org.json.JSONObject
 import java.nio.charset.StandardCharsets
 import java.security.MessageDigest
 
-internal const val NUBANK_PACKAGE = "com.nu.production"
 internal const val SCHEMA_VERSION = 1
 
 internal data class CollectorEvent(

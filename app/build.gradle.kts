@@ -10,8 +10,8 @@ android {
         applicationId = "br.ia.nauta.xipox"
         minSdk = 26
         targetSdk = 36
-        versionCode = 3
-        versionName = "0.2.1"
+        versionCode = 5
+        versionName = "0.2.3"
 
         testInstrumentationRunner = "android.test.InstrumentationTestRunner"
     }

@@ -7,8 +7,8 @@ import org.junit.Test
 class SettingsStoreTest {
     @Test
     fun endpointRequiresHttpsWithoutEmbeddedCredentials() {
-        assertTrue(SettingsStore.validEndpoint("https://nauta.ia.br/api/xipox/notifications"))
-        assertFalse(SettingsStore.validEndpoint("http://nauta.ia.br/api/xipox/notifications"))
-        assertFalse(SettingsStore.validEndpoint("https://user:secret@nauta.ia.br/api/xipox/notifications"))
+        assertTrue(SettingsStore.validEndpoint("https://xipox.example.com/api/xipox/notifications"))
+        assertFalse(SettingsStore.validEndpoint("http://xipox.example.com/api/xipox/notifications"))
+        assertFalse(SettingsStore.validEndpoint("https://user:secret@xipox.example.com/api/xipox/notifications"))
     }
 }
