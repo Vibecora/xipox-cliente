@@ -70,6 +70,9 @@ O artefato fica em `app/build/outputs/apk/debug/app-debug.apk`.
 O endereço vem preenchido com o servidor de referência, mantido pela Vibecora,
 e pode ser trocado por qualquer outro.
 
+Para preparar o aparelho, manter e trocar, e registrar o estado de cada um,
+veja [docs/operacao.md](docs/operacao.md).
+
 ## Entrega e diagnóstico
 
 A tela mostra a última tentativa, o status HTTP e a causa resumida.
