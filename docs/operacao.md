@@ -42,10 +42,19 @@ quais aparelhos, redes e contas recebem os Pix. Guarde-a num lugar privado.
 
 1. Entre na conta recebedora e ligue as notificações de Pix recebido, sem
    silenciar o canal.
-2. **Atenção ao último aparelho usado.** Há indício de que o Nubank envia a
-   notificação só para o celular em que o app foi aberto por último. Enquanto
-   isso não for confirmado, não abra o app da conta recebedora em outros
-   celulares e registre na ficha em qual aparelho ele foi aberto por último.
+2. **Nubank: só o último aparelho usado.** O app do Nubank publica o aviso de
+   Pix recebido só no celular em que ele foi aberto por último (verificado
+   em dezembro de 2026 com dois aparelhos, um Pix para cada lado). É uma
+   troca: o celular que perde a vez recebe do Nubank o aviso "Outro aparelho
+   acessou sua conta". Por isso:
+   - deixe o app do Nubank aberto por último no aparelho principal;
+   - não abra a conta recebedora em outro celular, nem no reserva, nem num
+     pessoal; se abrir, abra de novo no principal logo depois;
+   - para o Nubank, o reserva é reserva fria: só passa a receber avisos
+     depois que o app for aberto nele;
+   - registre na ficha em qual aparelho o app foi aberto por último.
+
+   O PagBank avisa todos os aparelhos em que a conta está aberta.
 3. Não use o app do banco do aparelho coletor para pagar nada.
 
 ### Conta recebedora
