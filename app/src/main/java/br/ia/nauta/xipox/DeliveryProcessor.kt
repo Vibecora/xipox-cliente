@@ -198,7 +198,7 @@ internal class DeliveryProcessor(private val context: Context) {
             connection.setFixedLengthStreamingMode(bytes.size)
             connection.setRequestProperty("Authorization", "Bearer ${settings.token}")
             connection.setRequestProperty("Content-Type", "application/json; charset=utf-8")
-            connection.setRequestProperty("User-Agent", "Xipox-Android/0.2")
+            connection.setRequestProperty("User-Agent", "Xipox-Android/0.3")
             connection.outputStream.use { it.write(bytes) }
             val status = connection.responseCode
             val stream = if (status in 200..299) connection.inputStream else connection.errorStream

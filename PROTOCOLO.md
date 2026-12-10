@@ -12,7 +12,7 @@ Versão do esquema: `1` (campo `schemaVersion`).
 POST <endereço configurado no app>
 Authorization: Bearer <chave do coletor>
 Content-Type: application/json; charset=utf-8
-User-Agent: Xipox-Android/0.2
+User-Agent: Xipox-Android/0.3
 ```
 
 - **Endereço:** qualquer URL `https://` com host e sem usuário ou senha
@@ -124,3 +124,74 @@ nunca participa da decisão.
   chave do Keystore) é descartado.
 - Depois de reiniciar o aparelho ou atualizar o app, o envio é reagendado se
   houver eventos na fila.
+
+## Sinal de vida (desde 0.3.0)
+
+Sem venda não há aviso, e um aparelho calado parece igual a um dia sem Pix.
+Por isso o app conta ao servidor, de tempos em tempos, como está. O sinal não
+leva nada de notificação: só estado do aparelho.
+
+```
+POST <endereço dos avisos, com /notifications trocado por /heartbeats>
+Authorization: Bearer <chave do coletor>
+Content-Type: application/json; charset=utf-8
+User-Agent: Xipox-Android/0.3
+```
+
+O app só manda o sinal se o endereço configurado terminar em
+`/notifications`. Quando: a cada 15 min por um job periódico do
+`JobScheduler` (o mínimo que o Android permite, sem serviço em primeiro
+plano; o Android pode adiar), logo depois do boot, depois de uma atualização
+do app e ao salvar a configuração.
+
+```json
+{
+  "schemaVersion": 1,
+  "sentAt": 1796871500000,
+  "appVersion": "0.3.0",
+  "reason": "periodic",
+  "android": { "sdk": 29, "model": "Mi A2" },
+  "listener": { "permission": true, "connected": true },
+  "battery": {
+    "percent": 87,
+    "charging": true,
+    "temperatureC": 31.4,
+    "optimizationIgnored": true,
+    "powerSave": false
+  },
+  "network": "wifi",
+  "queue": { "size": 0, "oldestAt": null },
+  "lastCapturedAt": 1796860700000
+}
+```
+
+| Campo | Significado |
+| --- | --- |
+| `sentAt` | Hora do aparelho no envio, em ms. O servidor compara com a dele. |
+| `reason` | `periodic`, `boot`, `update` ou `manual`. |
+| `listener.permission` | Se o acesso às notificações está concedido ao app. |
+| `listener.connected` | Se o Android está entregando notificações ao app agora. |
+| `battery.optimizationIgnored` | `true` quando a economia de bateria está desligada para o app; `null` se o Android não informar. |
+| `network` | `wifi`, `cellular`, `ethernet`, `other` ou `none`. |
+| `queue.oldestAt` | Hora do aparelho em que o evento mais antigo entrou na fila, ou `null`. |
+| `lastCapturedAt` | Hora da última notificação de banco aceito capturada, de qualquer tipo. |
+
+Campos opcionais que o Android não informar vão como `null`. O servidor de
+referência recusa campos fora desta lista com `400 invalid-heartbeat`.
+
+Resposta `202` do servidor de referência:
+
+```json
+{ "accepted": true, "clockSkewMs": -800, "clockOk": true }
+```
+
+`clockSkewMs` positivo quer dizer aparelho adiantado. `clockOk` é falso
+quando a diferença passa de 2 min; o app mostra o aviso na tela. Um servidor
+sem a rota responde `404`, e o app não insiste até a próxima janela. Falha de
+rede ou `5xx` no sinal do boot ou da configuração é tentada de novo, com espera
+exponencial a partir de 30 s.
+
+O servidor de referência guarda só o último sinal de cada chave e aponta no
+painel: aparelho calado (mais de 45 min sem sinal), relógio adiantado ou
+atrasado, leitor sem permissão ou desligado, aviso parado na fila há mais de
+10 min (medido no relógio do aparelho) e sem rede.

@@ -1,7 +1,6 @@
 package br.ia.nauta.xipox
 
 import android.app.Activity
-import android.content.ComponentName
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
@@ -59,6 +58,8 @@ class MainActivity : Activity() {
                         deviceLabel.text.toString(),
                     )
                     DeliveryScheduler.schedule(this)
+                    HeartbeatScheduler.ensurePeriodic(this)
+                    HeartbeatScheduler.sendSoon(this, "manual")
                     toast("Configuração salva")
                     refreshStatus()
                 } catch (_: IllegalArgumentException) {
@@ -98,6 +99,7 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        if (SettingsStore(this).isConfigured()) HeartbeatScheduler.ensurePeriodic(this)
         refreshStatus()
     }
 
@@ -113,7 +115,10 @@ class MainActivity : Activity() {
         val status = DeliveryStatusStore(this).load()
         val summary =
             "$count evento${if (count == 1) "" else "s"} aguardando · servidor ${if (configured) "configurado" else "não configurado"}"
-        queueStatus.text = listOfNotNull(summary, status?.let(::describeDelivery)).joinToString("\n")
+        val heartbeat = HeartbeatStatusStore(this).load()
+        queueStatus.text =
+            listOfNotNull(summary, status?.let(::describeDelivery), heartbeat?.let(::describeHeartbeat))
+                .joinToString("\n")
     }
 
     private fun sendNow() {
@@ -166,11 +171,24 @@ class MainActivity : Activity() {
         return listOfNotNull(state, http, whenText, counts, status.detail).joinToString(" · ")
     }
 
-    private fun notificationAccessEnabled(): Boolean {
-        val expected = ComponentName(this, NotificationCollectorService::class.java)
-        val enabled = Settings.Secure.getString(contentResolver, "enabled_notification_listeners").orEmpty()
-        return enabled.split(':').mapNotNull(ComponentName::unflattenFromString).any { it == expected }
+    // Sinal de vida (0.3.0): o servidor devolve a diferença entre o relógio
+    // deste aparelho e o dele.
+    private fun describeHeartbeat(status: HeartbeatStatus): String {
+        val whenText = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.MEDIUM).format(Date(status.sentAt))
+        val result =
+            when {
+                status.httpStatus == null -> "sem resposta do servidor"
+                status.httpStatus in 200..299 && status.clockOk == false -> {
+                    val seconds = (status.clockSkewMs ?: 0L) / 1000
+                    "relógio ${if (seconds > 0) "adiantado" else "atrasado"} ${kotlin.math.abs(seconds)} s: ligue a hora automática"
+                }
+                status.httpStatus in 200..299 -> "relógio certo"
+                else -> "HTTP ${status.httpStatus}"
+            }
+        return "Sinal de vida · $whenText · $result"
     }
+
+    private fun notificationAccessEnabled(): Boolean = CollectorHealth.listenerPermission(this)
 
     private fun vertical(padding: Int = 0) =
         LinearLayout(this).apply {

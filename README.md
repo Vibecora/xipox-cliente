@@ -29,6 +29,11 @@ está em [PROTOCOLO.md](PROTOCOLO.md).
    coletor. O evento só sai da fila quando o servidor confirma ou o recusa de
    forma definitiva.
 
+5. **Manda um sinal de vida** (desde 0.3.0) a cada 15 min, no boot e depois
+   de atualizar: hora do aparelho, leitor de notificações, bateria, rede e
+   fila. Sem conteúdo de notificação. Detalhes em
+   [PROTOCOLO.md](PROTOCOLO.md#sinal-de-vida-desde-030).
+
 O app não abre o banco, não lê senhas, não toca em saldo e não movimenta
 dinheiro. O que ele vê é o que aparece na tela de notificações.
 
@@ -77,7 +82,8 @@ veja [docs/operacao.md](docs/operacao.md).
 
 A tela mostra a última tentativa, o status HTTP e a causa resumida.
 **Tentar enviar agora** faz uma tentativa imediata, sem esperar o agendamento
-do Android.
+do Android. A última linha mostra o último sinal de vida e se o servidor achou
+o relógio do aparelho certo.
 
 | Resposta | O que o app faz |
 | --- | --- |

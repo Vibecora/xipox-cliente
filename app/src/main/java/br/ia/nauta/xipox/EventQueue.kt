@@ -83,6 +83,14 @@ internal class EventQueue(context: Context, private val crypto: CryptoBox = Cryp
         )
     }
 
+    // Hora (do aparelho) em que o aviso mais antigo entrou na fila: o
+    // servidor usa para ver aviso parado.
+    fun oldestCreatedAt(): Long? {
+        readableDatabase.rawQuery("SELECT MIN(created_at) FROM events", null).use { cursor ->
+            return if (cursor.moveToFirst() && !cursor.isNull(0)) cursor.getLong(0) else null
+        }
+    }
+
     fun count(): Int {
         readableDatabase.rawQuery("SELECT COUNT(*) FROM events", null).use { cursor ->
             return if (cursor.moveToFirst()) cursor.getInt(0) else 0
